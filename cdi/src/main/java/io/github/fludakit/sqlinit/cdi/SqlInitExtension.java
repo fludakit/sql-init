@@ -5,24 +5,20 @@ import io.github.fludakit.sqlinit.SqlInitConfig;
 import io.github.fludakit.sqlinit.resource.ResourceResolver;
 import io.github.fludakit.sqlinit.resource.ResourceResolverRegistry;
 
-import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.sql.DataSource;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.enterprise.context.Initialized;
 import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.inject.Instance;
+import jakarta.enterprise.inject.spi.AfterDeploymentValidation;
 import jakarta.enterprise.inject.spi.BeanManager;
 import jakarta.enterprise.inject.spi.Extension;
 
 /**
  * Portable CDI extension that applies the configured SQL migrations during deployment.
  *
- * <p>The migrator runs from {@link Initialized(ApplicationScoped.class)}, i.e. after the application
- * scope has been initialized and all {@code @ApplicationScoped} beans (including DataSource producers)
- * are ready. This ensures the {@link DataSource} is available, avoiding the container-specific timing
- * of the {@code Startup} CDI event and the {@code AfterDeploymentValidation} event (on GlassFish,
- * {@code @Resource} injection into DataSource producers is not yet complete at that point).</p>
+ * <p>The migrator runs from {@link AfterDeploymentValidation}, i.e. after beans have been discovered,
+ * resolved and validated, but before the application starts processing requests. This avoids relying
+ * on the container-specific timing of the {@code Startup} CDI event.</p>
  *
  * <p>The {@link DataSource} is resolved by preferring one qualified with {@link SqlInit} and falling
  * back to the default unqualified bean. Any user-provided {@link ResourceResolver} bean whose
@@ -35,12 +31,12 @@ public class SqlInitExtension implements Extension {
     private static final Logger LOGGER = Logger.getLogger(SqlInitExtension.class.getName());
 
     /**
-     * Runs the migrations once the application scope has been initialized and all beans are ready.
+     * Runs the migrations once all beans have been resolved and deployment has been validated.
      *
      * @param event       the container lifecycle event
      * @param beanManager the bean manager, injected by the container into this observer
      */
-    public void onApplicationInitialized(@Observes @Initialized(ApplicationScoped.class) Object event, BeanManager beanManager) {
+    public void afterDeploymentValidation(@Observes AfterDeploymentValidation event, BeanManager beanManager) {
         try {
             Instance<Object> beans = beanManager.createInstance();
             DataSource dataSource = resolveDataSource(beans);
@@ -51,8 +47,7 @@ public class SqlInitExtension implements Extension {
             SqlInitConfig config = resolveConfig(beans);
             new DbMigrator(dataSource, config, resourceResolver(beans)).migrate();
         } catch (RuntimeException e) {
-            LOGGER.log(Level.SEVERE, "SQL script initialization failed", e);
-            throw e;
+            event.addDeploymentProblem(e);
         }
     }
 
