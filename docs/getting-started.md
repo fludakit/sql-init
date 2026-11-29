@@ -36,7 +36,7 @@ To apply migrations automatically when the application starts, add the CDI modul
 </dependency>
 ```
 
-This pulls in `core` transitively. The CDI module observes the container's `Startup` event and runs all pending migrations before the application begins serving requests.
+This pulls in `core` transitively. The CDI module registers a portable extension that runs all pending migrations after bean discovery is validated and before the application begins serving requests.
 
 ### MicroProfile Config integration
 
@@ -184,7 +184,7 @@ new DbMigrator(dataSource, config).migrate();
 
 ## Automatic startup in CDI
 
-Add `fluda-sql-init-cdi` and ensure a `DataSource` bean is available. The `SqlInitBootstrapper` observes the `Startup` event and runs migrations automatically — no code required.
+Add `fluda-sql-init-cdi` and ensure a `DataSource` bean is available. The `SqlInitExtension` portable extension runs migrations automatically after the beans are validated — no code required.
 
 ```java
 import javax.sql.DataSource;

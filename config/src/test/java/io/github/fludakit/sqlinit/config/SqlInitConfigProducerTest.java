@@ -24,9 +24,16 @@ class SqlInitConfigProducerTest {
         producer = new SqlInitConfigProducer();
         properties = new SqlInitProperties();
         setField(producer, "properties", properties);
-        setField(properties, "scriptLocations", List.of("classpath:db/migration"));
+        setField(properties, "scriptLocations", "classpath:db/migration");
         setField(properties, "separator", ";");
         setField(properties, "dbType", "");
+    }
+
+    @Test
+    void splitsCommaSeparatedScriptLocations() {
+        setField(properties, "scriptLocations", "classpath:db/migration, filesystem:/opt/sql ,");
+        assertEquals(List.of("classpath:db/migration", "filesystem:/opt/sql"),
+                producer.produce().scriptLocations());
     }
 
     @Test

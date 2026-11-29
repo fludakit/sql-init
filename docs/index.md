@@ -13,7 +13,7 @@ have been applied in a `db_migrations` history table, and runs pending scripts i
 |----------|--------------------------|-----------------------------------------------------------------------------------------------|
 | `core`   | `fluda-sql-init-core`    | Plain SQL script parser and migration runner. Depends only on `javax.sql.DataSource`.         |
 | `config` | `fluda-sql-init-config`  | MicroProfile Config integration — populates `SqlInitConfig` from `fluda.sqlinit.*` properties. |
-| `cdi`    | `fluda-sql-init-cdi`     | CDI bean that observes the `@Startup` event and applies pending migrations automatically.     |
+| `cdi`    | `fluda-sql-init-cdi`     | Portable CDI extension that applies pending migrations after beans are validated.             |
 
 ## How it works
 

@@ -14,19 +14,22 @@ import jakarta.inject.Inject;
 import static io.github.fludakit.sqlinit.cdi.TestDatabases.query;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * Asserts the extension runs during container bootstrap alone: no test code invokes the migrator.
+ */
 @ExtendWith(WeldJunit5Extension.class)
-class SqlInitBootstrapperTest {
+class SqlInitExtensionStartupTest {
 
     @WeldSetup
     WeldInitiator setup = WeldInitiator
-            .from(SqlInitBootstrapper.class, FallbackDataSourceProducer.class)
+            .from(SqlInitExtension.class, StartupDataSourceProducer.class)
             .build();
 
     @Inject
     DataSource dataSource;
 
     @Test
-    void fallsBackToTheDefaultDataSource() throws SQLException {
+    void appliesTheScriptsWhenTheContainerStarts() throws SQLException {
         assertEquals(List.of("Ada", "Grace"), query(dataSource, "SELECT name FROM engineers ORDER BY id"));
     }
 }

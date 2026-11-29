@@ -19,7 +19,7 @@ class SqlInitQualifiedDataSourceTest {
 
     @WeldSetup
     WeldInitiator setup = WeldInitiator
-            .from(SqlInitBootstrapper.class, PreferredDataSourceProducer.class)
+            .from(SqlInitExtension.class, PreferredDataSourceProducer.class)
             .build();
 
     @Inject

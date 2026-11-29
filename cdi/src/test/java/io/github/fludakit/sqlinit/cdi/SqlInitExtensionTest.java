@@ -14,23 +14,19 @@ import jakarta.inject.Inject;
 import static io.github.fludakit.sqlinit.cdi.TestDatabases.query;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/**
- * Asserts the bootstrapper runs on the container's startup notification alone: nothing here calls
- * {@link SqlInitBootstrapper#run()}.
- */
 @ExtendWith(WeldJunit5Extension.class)
-class SqlInitStartupTest {
+class SqlInitExtensionTest {
 
     @WeldSetup
     WeldInitiator setup = WeldInitiator
-            .from(SqlInitBootstrapper.class, StartupDataSourceProducer.class)
+            .from(SqlInitExtension.class, FallbackDataSourceProducer.class)
             .build();
 
     @Inject
     DataSource dataSource;
 
     @Test
-    void appliesTheScriptsWhenTheContainerStarts() throws SQLException {
+    void fallsBackToTheDefaultDataSource() throws SQLException {
         assertEquals(List.of("Ada", "Grace"), query(dataSource, "SELECT name FROM engineers ORDER BY id"));
     }
 }
